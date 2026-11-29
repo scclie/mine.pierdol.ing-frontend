@@ -5,7 +5,7 @@
     "dev": "node scripts/dev.mjs",
     "dev:mock": "node scripts/dev.mjs --mock",
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/ascii-background-integration.test.mjs tests/account-ux.test.mjs",
+    "test": "node --test tests/ascii-background-integration.test.mjs tests/account-ux.test.mjs tests/header-avatar.test.mjs",
     "test:ascii-source": "node --test tests/ascii-glyph-frames.test.mjs"
   }
 }

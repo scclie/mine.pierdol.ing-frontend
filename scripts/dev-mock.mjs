@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 const scenarios = {
   cracked: 'пиратка',
+  'cracked-default': 'пиратка без скина',
   setup: 'первая установка пароля',
   licensed: 'лицензия',
   pending: 'на рассмотрении',
@@ -16,6 +17,7 @@ function accountFor(scenario) {
     application: scenario === 'new' ? null : {
       minecraft_nickname: 'LocalPlayer',
       client_type: scenario === 'licensed' ? 'licensed' : 'cracked',
+      skin_texture_hash: scenario === 'cracked' ? '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' : null,
       status,
       about_me: 'соси жопу',
       discovery_source: 'бляд',
@@ -26,7 +28,7 @@ function accountFor(scenario) {
     actions: {
       can_submit: scenario === 'new',
       can_resubmit: scenario === 'rejected',
-      can_change_password: scenario === 'cracked' || scenario === 'setup',
+      can_change_password: scenario === 'cracked' || scenario === 'cracked-default' || scenario === 'setup',
     },
     csrf_token: randomUUID(),
   };

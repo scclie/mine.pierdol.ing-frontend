@@ -104,6 +104,11 @@
 .header-auth { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-left: auto; }
 .header-account-link { display: inline-flex; align-items: center; gap: 0.4rem; }
 .minecraft-head { width: 2rem; height: 2rem; image-rendering: pixelated; }
+.minecraft-head--texture { position: relative; width: 32px; height: 32px; overflow: hidden; flex-shrink: 0; }
+.minecraft-head--texture img { position: absolute; width: 256px; height: 256px; max-width: none; top: -32px; image-rendering: pixelated; }
+/* 4x scale: face (8,8) and transparent hat (40,8), each 8x8. */
+.minecraft-head__base { left: -32px; }
+.minecraft-head__hat { left: -160px; }
 
 .login-methods {
   margin-top: 2rem;
