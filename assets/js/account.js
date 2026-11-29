@@ -33,7 +33,10 @@ function render(payload) {
   document.querySelector('[data-nickname]').textContent = application?.minecraft_nickname || '';
   document.querySelector('[data-reason-row]').hidden = application?.decision_reason == null;
   document.querySelector('[data-decision-reason]').textContent = application?.decision_reason ?? '';
-  document.querySelector('[data-password-setup]').hidden = !account.password_setup_required;
+  const passwordToggle = document.querySelector('[data-password-toggle]');
+  passwordToggle.hidden = true;
+  passwordToggle.setAttribute('aria-expanded', 'false');
+  passwordToggle.onclick = null;
   document.querySelector('[data-controls]').replaceChildren();
   if (account.actions.can_submit || account.actions.can_resubmit) applicationForm(application);
   if (account.actions.can_change_password) passwordForm();
@@ -94,7 +97,27 @@ function applicationForm(application) {
 
 function passwordForm() {
   const form = cloneForm('[data-password-form]');
-  const submit = form.querySelector('button');
+  const submit = form.querySelector('[type=submit]');
+  const cancel = form.querySelector('[data-password-cancel]');
+  const toggle = document.querySelector('[data-password-toggle]');
+  const setOpen = (open) => {
+    form.hidden = !open;
+    toggle.hidden = open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  setOpen(account.password_setup_required);
+  toggle.onclick = () => {
+    if (busy) return;
+    setOpen(true);
+    form.elements.password.focus();
+  };
+  cancel.addEventListener('click', () => {
+    if (busy) return;
+    form.elements.password.value = '';
+    clearErrors(form, alert);
+    setOpen(false);
+    toggle.focus();
+  });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (busy) return;
@@ -104,16 +127,19 @@ function passwordForm() {
     form.elements.password.value = '';
     busy = true;
     submit.disabled = true;
+    cancel.disabled = true;
     try {
       await api('/api/v1/account/password', { method: 'POST', body, token: account.csrf_token });
       // 204 consumes the token, reload the account before the next mutation.
       render(await refreshAccountState());
-      notice.textContent = 'password saved';
+      notice.textContent = 'пароль Minecraft сохранён';
+      if (!toggle.hidden) toggle.focus();
     } catch (error) {
       await mutationError(error, form);
     } finally {
       busy = false;
       submit.disabled = false;
+      cancel.disabled = false;
     }
   });
 }

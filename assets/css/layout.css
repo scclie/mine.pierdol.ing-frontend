@@ -29,6 +29,7 @@
 }
 
 .shell {
+  zoom: 0.9;
   position: relative;
   z-index: 1;
   width: min(80vw, 60rem);
@@ -103,8 +104,6 @@
 .header-auth { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-left: auto; }
 .header-account-link { display: inline-flex; align-items: center; gap: 0.4rem; }
 .minecraft-head { width: 2rem; height: 2rem; image-rendering: pixelated; }
-.workflow button.account-logout { font: inherit; color: var(--nord8); background: transparent; border: 0; padding: 0; cursor: pointer; }
-.workflow button.account-logout:hover:not(:disabled), .workflow button.account-logout:focus-visible { color: var(--nord7); background: transparent; text-decoration: underline; }
 
 .login-methods {
   margin-top: 2rem;

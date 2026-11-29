@@ -5,6 +5,9 @@ import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const mockMode = process.argv.includes('--mock');
+const mock = mockMode ? await import('./dev-mock.mjs') : null;
+const handleMock = mock?.createAccountMock();
 const portValue = process.env.PORT ?? '4173';
 if (!/^\d+$/.test(portValue) || Number(portValue) < 1 || Number(portValue) > 65535) {
   console.error('PORT must be a numeric port between 1 and 65535.');
@@ -43,6 +46,8 @@ const server = createServer(async (request, response) => {
     response.end(request.method === 'HEAD' ? undefined : `${message}\n`);
   }
 
+  if (handleMock && await handleMock(request, response)) return;
+
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     reply(405, 'Method not allowed', { Allow: 'GET, HEAD' });
     return;
@@ -77,11 +82,15 @@ const server = createServer(async (request, response) => {
       reply(404, 'Not found');
       return;
     }
-    const body = request.method === 'HEAD' ? undefined : await readFile(file);
+    let body = request.method === 'HEAD' ? undefined : await readFile(file);
+    if (mockMode && extname(file) === '.html' && /^\/(account|login)\/?$/.test(pathname) && body) {
+      body = Buffer.from(mock.decorateAccountHtml(body.toString('utf8')));
+    }
     response.writeHead(200, {
       'Content-Type': contentTypes[extname(file).toLowerCase()] || 'application/octet-stream',
       'Content-Length': body ? body.length : info.size,
       'X-Content-Type-Options': 'nosniff',
+      ...(mockMode ? { 'Cache-Control': 'no-store' } : {}),
     });
     response.end(body);
   } catch (error) {
@@ -111,4 +120,5 @@ process.on('SIGTERM', close);
 
 server.listen(port, '127.0.0.1', () => {
   console.log(`static frontend: http://127.0.0.1:${port}`);
+  if (mockMode) console.log(`DEV MOCK (no real account): http://127.0.0.1:${port}/account`);
 });
